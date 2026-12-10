@@ -7,18 +7,23 @@
 //  - O jogador faz as jogadas de xadrez até acabar o número de jogadas ou não ter lances legais.
 //  - Xeque-mate ou afogamento encerram a partida.
 
+// No navegador, ChessEngine/UnoDeck são globais (scripts). No Node, vêm do require.
+const ChessRef = typeof ChessEngine !== 'undefined' ? ChessEngine : require('./chess');
+const UnoRef = typeof UnoDeck !== 'undefined' ? UnoDeck : require('./uno');
+
 const PLAYER_NAMES = { w: 'Jogador 1', b: 'Jogador 2' };
 const COLOR_NAMES = { w: 'brancas', b: 'pretas' };
 
 class ChesunoGame {
-  constructor(rng = Math.random) {
+  constructor(rng = Math.random, names = null) {
     this.rng = rng;
+    this.names = names; // { w: 'Ana', b: 'Bruno' } (opcional)
     this.reset();
   }
 
   reset() {
-    this.chess = ChessEngine.initialState();
-    this.table = new UnoDeck.UnoTable(this.rng);
+    this.chess = ChessRef.initialState();
+    this.table = new UnoRef.UnoTable(this.rng);
     this.turnNumber = 0;
     this.current = 'w';
     this.movesLeft = 0;
@@ -39,11 +44,39 @@ class ChesunoGame {
   }
 
   get topColor() {
-    return ChessEngine.other(this.bottomColor);
+    return ChessRef.other(this.bottomColor);
   }
 
   playerName(color) {
-    return `${PLAYER_NAMES[color]} (${COLOR_NAMES[color]})`;
+    const base = this.names && this.names[color] ? this.names[color] : PLAYER_NAMES[color];
+    return `${base} (${COLOR_NAMES[color]})`;
+  }
+
+  // Estado visível para um jogador (cor 'w' ou 'b').
+  // Não inclui a ordem da pilha de Uno: só a quantidade de cartas.
+  viewFor(color) {
+    const myTurn = !this.result && this.current === color;
+    const legal = myTurn && this.movesLeft > 0
+      ? this.legalMoves().map((m) => ({ from: m.from, to: m.to, promo: m.promo }))
+      : [];
+    return {
+      color,
+      board: this.chess.board.map((p) => (p ? { t: p.t, c: p.c } : null)),
+      current: this.current,
+      movesLeft: this.movesLeft,
+      card: this.card,
+      pileCount: this.table.pileCount,
+      boardFlipped: this.boardFlipped,
+      inCheck: ChessRef.inCheck(this.chess.board, this.current),
+      lastMove: this.lastMove,
+      legal,
+      log: this.log.slice(-200),
+      result: this.result,
+      names: {
+        w: this.names?.w || PLAYER_NAMES.w,
+        b: this.names?.b || PLAYER_NAMES.b,
+      },
+    };
   }
 
   addLog(text, kind = 'info') {
@@ -57,7 +90,7 @@ class ChesunoGame {
 
     const card = this.table.flip();
     this.card = card;
-    const effect = UnoDeck.effectOf(card);
+    const effect = UnoRef.effectOf(card);
     this.movesLeft = effect.moves;
     this.skipNext = effect.skipOpponent;
 
@@ -77,9 +110,9 @@ class ChesunoGame {
   // Verifica xeque-mate / afogamento / material insuficiente para quem vai jogar.
   checkSituation() {
     if (this.result) return;
-    const st = ChessEngine.status(this.chess, this.current);
+    const st = ChessRef.status(this.chess, this.current);
     if (st === 'mate') {
-      this.endGame(ChessEngine.other(this.current), 'Xeque-mate');
+      this.endGame(ChessRef.other(this.current), 'Xeque-mate');
     } else if (st === 'stalemate') {
       this.endGame(null, 'Afogamento (empate)');
     } else if (st === 'insufficient') {
@@ -91,7 +124,7 @@ class ChesunoGame {
 
   endTurn() {
     if (this.result) return;
-    let next = ChessEngine.other(this.current);
+    let next = ChessRef.other(this.current);
     if (this.skipNext) {
       this.addLog(`Turno de ${this.playerName(next)} bloqueado.`, 'block');
       next = this.current;
@@ -109,7 +142,7 @@ class ChesunoGame {
   }
 
   legalMoves(color = this.current) {
-    return ChessEngine.legalMoves(this.chess, color);
+    return ChessRef.legalMoves(this.chess, color);
   }
 
   // Clique em uma casa do tabuleiro (índice 0..63 do estado do xadrez).
@@ -136,12 +169,13 @@ class ChesunoGame {
   }
 
   makeMove(from, to) {
+    if (this.result || this.movesLeft <= 0) return false;
     const candidates = this.legalMoves().filter((m) => m.from === from && m.to === to);
     if (candidates.length === 0) return false;
     const m = candidates[0]; // promoção já é automática para dama
 
-    const text = ChessEngine.moveToText(m, this.chess);
-    this.chess = ChessEngine.applyMove(this.chess, m);
+    const text = ChessRef.moveToText(m, this.chess);
+    this.chess = ChessRef.applyMove(this.chess, m);
     this.lastMove = { from, to };
     this.movesLeft--;
     this.selected = null;
@@ -151,8 +185,8 @@ class ChesunoGame {
     this.addLog(`${this.playerName(mover)}: ${text}`, 'move');
 
     // Verifica a situação do adversário (xeque-mate / afogamento)
-    const opp = ChessEngine.other(mover);
-    const oppStatus = ChessEngine.status(this.chess, opp);
+    const opp = ChessRef.other(mover);
+    const oppStatus = ChessRef.status(this.chess, opp);
     if (oppStatus === 'mate') {
       this.endGame(mover, 'Xeque-mate');
       return true;

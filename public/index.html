@@ -10,10 +10,28 @@
   <header class="header">
     <h1>Chesuno</h1>
     <span class="subtitle">Chess + Uno</span>
+    <span class="room-code" id="room-code"></span>
+    <button id="btn-leave" class="hidden">Sair da sala</button>
   </header>
 
-  <main class="layout">
-    <!-- Mesa de Uno -->
+  <!-- Entrada: criar ou entrar em sala -->
+  <main id="lobby" class="lobby">
+    <div class="lobby-card">
+      <label>Seu nome
+        <input id="name" maxlength="18" placeholder="Seu nome" />
+      </label>
+      <button id="btn-create">Criar sala</button>
+      <div class="divider">ou</div>
+      <label>Código da sala
+        <input id="code" maxlength="6" placeholder="ABC123" />
+      </label>
+      <button id="btn-join">Entrar na sala</button>
+      <p id="lobby-msg" class="msg"></p>
+    </div>
+  </main>
+
+  <!-- Jogo -->
+  <main id="game" class="layout hidden">
     <aside class="uno-panel">
       <h2>Mesa de Uno</h2>
       <div class="uno-cards">
@@ -26,10 +44,9 @@
           <span class="label" id="table-effect"></span>
         </div>
       </div>
-      <p class="hint">Efeito ativo destacado. Número = jogadas no turno.</p>
+      <p class="hint">Número = jogadas no turno. Bloqueia = pula o adversário. Inverte = gira o tabuleiro.</p>
     </aside>
 
-    <!-- Centro: jogadores + tabuleiro -->
     <section class="center">
       <div class="player-bar" id="top-bar"></div>
       <div class="board" id="board"></div>
@@ -38,20 +55,17 @@
       <div class="controls">
         <span id="status-msg"></span>
         <button id="btn-pass">Passar turno</button>
-        <button id="btn-new">Novo jogo</button>
+        <button id="btn-rematch" class="hidden">Jogar de novo</button>
       </div>
     </section>
 
-    <!-- Log de jogadas -->
     <aside class="log-panel">
       <h2>Log de jogadas</h2>
       <ol class="log" id="log"></ol>
     </aside>
   </main>
 
-  <script src="chess.js"></script>
-  <script src="uno.js"></script>
-  <script src="game.js"></script>
-  <script src="app.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
 </body>
 </html>

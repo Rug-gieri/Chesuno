@@ -149,3 +149,31 @@ h2 { margin: 0 0 12px; font-size: 16px; }
 .log li.log-block { border-left: 4px solid #f9a825; }
 .log li.log-check { border-left: 4px solid #e53935; }
 .log li.log-end   { border-left: 4px solid #66bb6a; font-weight: 700; }
+
+/* Utilidades e lobby */
+.hidden { display: none !important; }
+.header .room-code { margin-left: auto; font-weight: 700; opacity: 0.85; }
+.header button {
+  padding: 6px 12px; border: 0; border-radius: 8px;
+  background: #465161; color: #e8ecf1; cursor: pointer;
+}
+.lobby { flex: 1; display: flex; align-items: center; justify-content: center; }
+.lobby-card {
+  width: 340px; display: flex; flex-direction: column; gap: 10px;
+  background: #465161; border-radius: 14px; padding: 24px;
+}
+.lobby-card label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.lobby-card input {
+  padding: 8px 10px; border-radius: 8px; border: 0; font-size: 15px;
+  background: #2c333d; color: #e8ecf1;
+}
+.lobby-card button {
+  padding: 10px; border: 0; border-radius: 8px;
+  background: #2c333d; color: #e8ecf1; font-size: 15px; cursor: pointer;
+}
+.lobby-card button:hover { background: #1d232b; }
+.divider { text-align: center; font-size: 13px; opacity: 0.6; }
+.msg { min-height: 18px; color: #ffab91; font-size: 14px; margin: 0; }
+.card-face.card-invert { border-color: #8e24aa; }
+.sq.check { background: rgba(229, 57, 53, 0.6); }
+.controls button:disabled { opacity: 0.5; cursor: default; }
