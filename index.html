@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chesuno</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <h1>Chesuno</h1>
+    <span class="subtitle">Chess + Uno</span>
+  </header>
+
+  <main class="layout">
+    <!-- Mesa de Uno -->
+    <aside class="uno-panel">
+      <h2>Mesa de Uno</h2>
+      <div class="uno-cards">
+        <div class="pile-wrap">
+          <div class="card card-back" id="pile"></div>
+          <span class="label" id="pile-count"></span>
+        </div>
+        <div class="pile-wrap">
+          <div class="card card-face" id="table-card"></div>
+          <span class="label" id="table-effect"></span>
+        </div>
+      </div>
+      <p class="hint">Efeito ativo destacado. Número = jogadas no turno.</p>
+    </aside>
+
+    <!-- Centro: jogadores + tabuleiro -->
+    <section class="center">
+      <div class="player-bar" id="top-bar"></div>
+      <div class="board" id="board"></div>
+      <div class="player-bar" id="bottom-bar"></div>
+
+      <div class="controls">
+        <span id="status-msg"></span>
+        <button id="btn-pass">Passar turno</button>
+        <button id="btn-new">Novo jogo</button>
+      </div>
+    </section>
+
+    <!-- Log de jogadas -->
+    <aside class="log-panel">
+      <h2>Log de jogadas</h2>
+      <ol class="log" id="log"></ol>
+    </aside>
+  </main>
+
+  <script src="chess.js"></script>
+  <script src="uno.js"></script>
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
